@@ -8,7 +8,7 @@ from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.signals import SignalHandlerOptions
 from rclpy.time import Time
-from std_msgs.msg import Float64
+from std_msgs.msg import Int8MultiArray
 
 THRUSTERS = ("front_left", "front_right", "back_left", "back_right")
 
@@ -20,12 +20,7 @@ class DiffThrustNode(Node):
         super().__init__("diff_thrust_node")
 
         cmd_vel_topic = self.declare_parameter("cmd_vel_topic", "cmd_vel").get_parameter_value().string_value
-        self.thrust_pubs = {}
-        for name in THRUSTERS:
-            topic = (
-                self.declare_parameter(f"{name}_thrust_topic", f"{name}_thrust").get_parameter_value().string_value
-            )
-            self.thrust_pubs[name] = self.create_publisher(Float64, topic, 10)
+        self.thrust_pub = self.create_publisher(Int8MultiArray, "/thrusters", 10)
 
         # Read on every update so they can be tuned live with `ros2 param set`.
         self.declare_parameter("linear_gain", 1.0)
@@ -89,13 +84,13 @@ class DiffThrustNode(Node):
 
     def publish_thrusts(self, left: float, right: float) -> None:
         thrusts = {
-            "front_left": left,
-            "front_right": right,
-            "back_left": left,
-            "back_right": right,
+            left,
+            right,
+            left,
+            right
         }
-        for name, value in thrusts.items():
-            self.thrust_pubs[name].publish(Float64(data=float(value)))
+        
+        self.thrust_pub.publish(Int8MultiArray(data=thrusts))
 
     def destroy_node(self):
         # Stop the thrusters on the way out (needs a live context)
