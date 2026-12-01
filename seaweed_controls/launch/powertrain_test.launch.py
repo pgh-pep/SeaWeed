@@ -2,11 +2,17 @@ import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
+from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node
-
+from launch.actions import IncludeLaunchDescription
 
 def generate_launch_description():
-    config_dir = os.path.join(get_package_share_directory("seaweed_controls"), "config")
+    control_directory = get_package_share_directory("seaweed_controls")
+    config_dir = os.path.join(control_directory, "config")
+
+    lv_board_launch = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource([control_directory, "/launch/lv_board.launch.py"])
+    )
 
     # Bridges joy in from the base station and odometry out to it
     domain_bridge = Node(
@@ -37,6 +43,7 @@ def generate_launch_description():
 
     return LaunchDescription(
         [
+            lv_board_launch,
             domain_bridge,
             teleop_twist_joy,
             diff_thrust,
