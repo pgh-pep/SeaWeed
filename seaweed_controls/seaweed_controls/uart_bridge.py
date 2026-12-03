@@ -4,7 +4,7 @@ import time
 from collections.abc import Callable
 
 import serial
-from uart_bridge_state import REST, RX_PACKET_FIELDS, SOFT_ESTOP, UARTBridgeState
+from uart_bridge_state import REST, RX_PACKET_FIELDS, SOFT_ESTOP, UARTBridgeState, MANUAL
 
 # packet_rx_t (jetson -> board)
 # 8 bytes: state, fl, fr, bl, br, launch_action, launcher_angle (degrees)
@@ -141,7 +141,7 @@ class UARTBridge:
             return max(-128, min(127, int(v)))
 
         with s.lock:
-            st: int = s.state if fresh(s.state_time) else SOFT_ESTOP
+            st: int = s.state
             th: tuple[int, int, int, int] = (s.fl, s.fr, s.bl, s.br) if fresh(s.thruster_time) else (0, 0, 0, 0)
             if fresh(s.launch_time):
                 la, ang = s.launch_action, s.launcher_angle
