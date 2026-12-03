@@ -20,7 +20,7 @@ diff_thrust_node:
     angular_gain: 0.5
 
     # Global hard limit on the magnitude of every thruster output.
-    thrust_limit: 1.0
+    thrust_limit: 20.0
 
     # Zero all thrusters if no cmd_vel arrives within this many seconds.
     cmd_vel_timeout: 0.5

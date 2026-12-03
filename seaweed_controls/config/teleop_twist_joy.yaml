@@ -16,7 +16,7 @@ teleop_twist_joy_node:
     axis_linear:
       x: 1                   # left stick vertical
     scale_linear:
-      x: 1.0
+      x: 100.0
 
     axis_angular:
       yaw: 0                 # left stick horizontal
