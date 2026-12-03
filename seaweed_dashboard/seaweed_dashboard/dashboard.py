@@ -5,6 +5,7 @@ from PySide6.QtWidgets import QApplication, QMainWindow, QLCDNumber, QLabel, QGr
 from PySide6.QtCore import QTimer, Qt
 from PySide6.QtGui import QImage, QPixmap
 from sensor_msgs.msg import Image
+from std_msgs.msg import UInt8
 from seaweed_dashboard.ui_base_station_dashboard import Ui_BaseStationDashboard
 import threading
 from seaweed_dashboard.ros_node import RosNode
@@ -48,6 +49,7 @@ class Dashboard(QMainWindow):
         self.log_action("Dashboard started")
 
     def on_estop(self):
+        self.ros_node.state_pub.publish(UInt8(data=1))
         self.log_action("Soft E-Stop pressed")
 
     def refresh(self):
