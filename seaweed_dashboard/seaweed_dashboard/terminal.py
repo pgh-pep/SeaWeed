@@ -46,7 +46,7 @@ class BashTerminal(QObject):
         self.stream = pyte.ByteStream(self.screen)
 
         self.fd, child_side = pty.openpty()
-        self.shell = subprocess.Popen(["setsid", "--ctty", "bash"], stdin=child_side, stdout=child_side, stderr=child_side, env=dict(os.environ, TERM="linux"))
+        self.shell = subprocess.Popen(["setsid", "--ctty", "ssh", "pep@10.10.0.101"], stdin=child_side, stdout=child_side, stderr=child_side, env=dict(os.environ, TERM="linux"))
         os.close(child_side)
         self.set_pty_size()
 
