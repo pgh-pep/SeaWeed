@@ -83,14 +83,10 @@ class DiffThrustNode(Node):
         self.publish_thrusts(left, right)
 
     def publish_thrusts(self, left: float, right: float) -> None:
-        thrusts = {
-            left,
-            right,
-            left,
-            right
-        }
         
-        self.thrust_pub.publish(Int8MultiArray(data=thrusts))
+        self.thrust_pub.publish(Int8MultiArray(data=[
+            int(left), int(right), int(left), int(right)
+        ]))
 
     def destroy_node(self):
         # Stop the thrusters on the way out (needs a live context)
