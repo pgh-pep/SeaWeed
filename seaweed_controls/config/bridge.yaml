@@ -8,14 +8,22 @@ topics:
   odometry/filtered:
     type: nav_msgs/msg/Odometry
 
-  front_right_thrust:
-    type: std_msgs/msg/Float64
-  
-  front_left_thrust:
-    type: std_msgs/msg/Float64
+  thrusters:
+    type: std_msgs/msg/Int8MultiArray
+
+  imu:
+    type: sensor_msgs/msg/Imu
+
+  tf:
+    type: tf2_msgs/msg/TFMessage
 
   # Base station -> robot
   joy:
     type: sensor_msgs/msg/Joy
+    from_domain: 0
+    to_domain: 1
+
+  state_cmd:
+    type: std_msgs/msg/UInt8
     from_domain: 0
     to_domain: 1
