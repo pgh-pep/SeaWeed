@@ -27,3 +27,8 @@ topics:
     type: std_msgs/msg/UInt8
     from_domain: 0
     to_domain: 1
+  
+  rtcm:
+    type: rtcm_msgs/msg/Message
+    from_domain: 0
+    to_domain: 1
