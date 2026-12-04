@@ -18,7 +18,6 @@ import queue
 
 GOAL_ACCEPT_TIMEOUT_S = 10.0
 
-
 class Dashboard(QMainWindow):
     def __init__(self, state:DashboardState, ros_node:RosNode) -> None:
         super().__init__()
@@ -128,6 +127,8 @@ class Dashboard(QMainWindow):
             the_format = QImage.Format.Format_BGR888
         elif msg.encoding == "rgb8":
             the_format = QImage.Format.Format_RGB888
+        elif msg.encoding == "bgra8":
+            the_format = QImage.Format.Format_ARGB32
         else:
             return
 

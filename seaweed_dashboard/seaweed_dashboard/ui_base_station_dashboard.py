@@ -3,7 +3,7 @@
 ################################################################################
 ## Form generated from reading UI file 'base_station_dashboard.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.12.0
+## Created by: Qt User Interface Compiler version 6.11.2
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -25,7 +25,7 @@ class Ui_BaseStationDashboard(object):
     def setupUi(self, BaseStationDashboard):
         if not BaseStationDashboard.objectName():
             BaseStationDashboard.setObjectName(u"BaseStationDashboard")
-        BaseStationDashboard.resize(1445, 756)
+        BaseStationDashboard.resize(1440, 1080)
         sizePolicy = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)

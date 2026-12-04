@@ -2,12 +2,13 @@ from rclpy.node import Node
 from nav_msgs.msg import Odometry
 from geometry_msgs.msg import PoseStamped
 from action_msgs.msg import GoalStatus, GoalStatusArray
-from std_msgs.msg import Float64
+from std_msgs.msg import Int8MultiArray
 from sensor_msgs.msg import BatteryState, Image
 from rcl_interfaces.msg import Log
 import math
 from seaweed_dashboard.state import DashboardState
 import time
+from std_msgs.msg import UInt8
 from tf2_ros import Buffer, TransformListener, TransformException # pyright: ignore[reportAttributeAccessIssue]
 from rclpy.time import Time
 from rclpy.qos import QoSProfile, DurabilityPolicy, ReliabilityPolicy
@@ -21,8 +22,7 @@ class RosNode(Node):
         self.state = state
 
         self.odom_sub = self.create_subscription(Odometry, "/odometry/filtered", self.odom_callback, 10)
-        self.left_thurster = self.create_subscription(Float64, "/wamv/thrusters/front_left/thrust", self.left_thruster_callback, 10)
-        self.right_thruster = self.create_subscription(Float64, "/wamv/thrusters/front_right/thrust", self.right_thruster_callback, 10)
+        self.thruster_sub = self.create_subscription(Int8MultiArray, "/thrusters", self.thrusters_cb, 10)
         self.battery = self.create_subscription(BatteryState, "/battery", self.battery_callback, 10)
         
         self.tf_buffer = Buffer()
@@ -34,8 +34,9 @@ class RosNode(Node):
         self.log_sub = self.create_subscription(Log, "/rosout", self.log_callback, log_qos)
 
         camera_qos = QoSProfile(depth = 1, reliability = ReliabilityPolicy.RELIABLE)
-        self.camera_sub = self.create_subscription(Image, "/wamv/sensors/cameras/camera_sensor/optical/image_raw", self.camera_callback, camera_qos)
+        self.camera_sub = self.create_subscription(Image, "/zed/rgb_decoded", self.camera_callback, camera_qos)
 
+        self.state_pub = self.create_publisher(UInt8, "/state_cmd", 10)
         self.goal_pub = self.create_publisher(PoseStamped, "/goal_pose", 10)
 
         nav_status_qos = QoSProfile(depth = 1, durability = DurabilityPolicy.TRANSIENT_LOCAL)
@@ -54,18 +55,13 @@ class RosNode(Node):
             self.state.speed = linear_speed
             self.state.speed_time = time.monotonic()
             
+    def thrusters_cb(self, msg: Int8MultiArray):
+        left_thrust = msg.data[0]
+        right_thrust = msg.data[1]
 
-    def left_thruster_callback(self, msg: Float64):
-        left_thrust = msg.data/10
-        
         with self.state.lock:
             self.state.left_thrust = left_thrust
             self.state.left_thrust_time = time.monotonic()
-
-    def right_thruster_callback(self, msg: Float64):
-        right_thrust = msg.data/10
-        
-        with self.state.lock:
             self.state.right_thrust = right_thrust
             self.state.right_thrust_time = time.monotonic()
 
